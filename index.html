@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Мой день</title>
+<meta name="claude:search" content="Личный трекер заботы о себе по сферам жизни: уход, таблетки, ЛФК, силовые, прогулки, еда, сон, душа, экран, дом и деньги. В каждой сфере готовый план на сегодня, галочки с мягким конфетти и поле «что сделала», плюс календарь и SOS-карточки. Пушистые 3D-иконки, мыльные пузыри и блёстки на синем небе, мягкие анимации. Похож на трекер привычек и дневник самочувствия.">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="icon" href="img/icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Мой день">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2157;--soft:#585e94;--line:rgba(29,33,87,.12);--pink:#ff8cc6;--peach:#ffb48a;--lime:#c6ef6a;--lav:#b7a6ff;--acc:#ff6fae;--r:28px;--glass:rgba(255,255,255,.8)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:#2f5bd6;font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;color-scheme:light;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Comfortaa,Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<style>
+.bg{position:fixed;inset:-6%;z-index:-2;background:#2f5bd6 url(img/bg-desk.webp) center/cover no-repeat;animation:drift 60s ease-in-out infinite alternate}
+@media (max-width:760px),(max-aspect-ratio:4/5){.bg{background-image:url(img/bg-phone.webp)}}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-2%,-1.5%)}}
+body.soft .bg{opacity:.55}
+.tw{position:fixed;z-index:-1;pointer-events:none;width:22px;height:22px;animation:tw 4s ease-in-out infinite}
+.tw svg{width:100%;height:100%;fill:#fff;filter:drop-shadow(0 0 6px #fff)}
+@keyframes tw{0%,100%{opacity:.15;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1) rotate(20deg)}}
+body.soft .tw{display:none}
+.app{max-width:1180px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 130px max(18px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#fff;margin:4px 2px 18px}
+.top h1{font-size:clamp(32px,6vw,52px);text-shadow:0 2px 24px rgba(20,30,120,.45)}
+.top .sub{font-weight:800;margin-top:6px;text-shadow:0 1px 10px rgba(20,30,120,.5)}
+.icon{width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.28);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none;font-size:26px;font-weight:800;transition:transform .2s,background .2s}
+.icon:hover{transform:scale(1.08);background:rgba(255,255,255,.4)}
+.icon svg{width:22px;height:22px}
+.card{position:relative;background:linear-gradient(var(--glass),var(--glass)),url(img/tex1.webp) center/cover;border-radius:var(--r);padding:20px;margin:0 0 16px;box-shadow:0 14px 44px rgba(20,30,140,.25),inset 0 1px 0 #fff;animation:up .5s both}
+.card h2{font-size:22px;margin-bottom:12px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.muted{color:var(--soft);font-size:15px}
+.note{color:#fff;font-weight:800;text-align:center;margin:0 0 12px;font-size:15px;text-shadow:0 1px 10px rgba(20,30,120,.6)}
+.hide{display:none!important}
+.loading main{opacity:.55;pointer-events:none}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+.view{animation:fade .35s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+</style>
+<div class="bg"></div>
+<div id="tws"></div>
+
+<div class="app">
+<header class="top">
+  <div style="display:flex;gap:14px;align-items:center">
+    <a class="icon hide" id="home" href="#today" aria-label="Назад">‹</a>
+    <div><h1 id="ttl">Сегодня</h1><div class="sub" id="sub"></div></div>
+  </div>
+  <a class="icon" id="gear" href="#settings" aria-label="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M2.5 12h3M18.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg></a>
+</header>
+<p class="note hide" id="status"></p>
+
+<main>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:24px;background:linear-gradient(rgba(255,255,255,.78),rgba(255,255,255,.78)),url(img/tex2.webp) center/cover}
+.cluster{position:relative;width:clamp(150px,24vw,230px);aspect-ratio:1.15}
+.cluster img{position:absolute;filter:drop-shadow(0 10px 18px rgba(60,40,160,.3));animation:bob 5s ease-in-out infinite}
+.bar{height:14px;border-radius:999px;background:rgba(29,33,87,.1);overflow:hidden;margin:14px 0 6px;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--pink),var(--peach),var(--lime));background-size:300% 100%;border-radius:999px;transition:width .7s cubic-bezier(.3,1.4,.5,1);animation:shim 6s linear infinite}
+@keyframes shim{to{background-position:300% 0}}
+.phrase{font-family:Comfortaa,sans-serif;font-weight:700;font-size:clamp(19px,2.4vw,26px);line-height:1.3}
+.back{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:#fff;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:800;cursor:pointer;color:var(--ink);text-decoration:none;box-shadow:0 4px 14px rgba(40,30,140,.15);transition:transform .15s}
+.back:hover{transform:translateY(-2px)}.back:active{transform:scale(.96)}
+.grad{background:linear-gradient(135deg,var(--pink),var(--peach));color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.tile{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;text-decoration:none;color:var(--ink);background:linear-gradient(var(--glass),var(--glass)),url(img/tex1.webp) center/cover;border-radius:var(--r);padding:14px 16px 14px 10px;box-shadow:0 12px 34px rgba(20,30,140,.22),inset 0 1px 0 #fff;transition:transform .25s,box-shadow .25s;animation:up .5s both;animation-delay:calc(var(--i)*60ms)}
+.tile:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 18px 40px rgba(20,30,140,.3)}
+.tile img{width:92px;height:92px;object-fit:contain;filter:drop-shadow(0 8px 12px rgba(60,40,160,.28));animation:bob 5s ease-in-out infinite;animation-delay:calc(var(--i)*-0.6s)}
+.tile b{font:700 20px Comfortaa,sans-serif;display:block;line-height:1.2}
+.tile span{display:block;font-size:14px;color:var(--soft);line-height:1.35;margin-top:4px}
+.tile em{font-style:normal;font-weight:800;font-size:13px;color:#3a43b8;display:inline-block;margin-top:6px;background:#eef0ff;border-radius:999px;padding:2px 10px}
+.tile.done{box-shadow:0 0 0 3px var(--lime),0 0 30px rgba(198,239,106,.7)}
+.tile.done em{background:#e3f7d2;color:#2f6b12}
+</style>
+<section id="v-today" class="view">
+  <div class="card hero">
+    <div>
+      <div class="muted">Фраза дня</div>
+      <div class="phrase" id="phrase"></div>
+      <div class="bar"><i id="ringBar"></i></div>
+      <div class="muted" id="cnt"></div>
+      <button class="back hide" id="toToday" style="margin-top:12px">Вернуться к сегодня</button>
+    </div>
+    <div class="cluster" aria-hidden="true">
+      <img src="img/soul.webp" alt="" style="width:58%;left:0;top:22%;animation-delay:-1s">
+      <img src="img/sleep.webp" alt="" style="width:44%;right:0;top:0;animation-delay:-2.5s">
+      <img src="img/money.webp" alt="" style="width:36%;right:4%;bottom:0;animation-delay:-4s">
+    </div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <p class="note" style="margin-top:16px">Начни с любой сферы. Пропущенный день — не провал.</p>
+</section>
+
+<style>
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}
+@media(min-width:900px){.sgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
+.shead{display:flex;gap:16px;align-items:center;margin-bottom:14px}
+.shead img{width:112px;height:112px;object-fit:contain;flex:none;filter:drop-shadow(0 10px 16px rgba(60,40,160,.3));animation:bob 4.5s ease-in-out infinite}
+.plan{margin:0;padding:0;list-style:none;counter-reset:p}
+.plan li{position:relative;padding:9px 0 9px 42px;border-top:1px solid var(--line);animation:up .45s both;animation-delay:calc(var(--i)*80ms + 100ms)}
+.plan li:first-child{border-top:0}
+.plan li::before{counter-increment:p;content:counter(p);position:absolute;left:0;top:9px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:linear-gradient(135deg,#eef0ff,#ffe7f3);color:#3a43b8}
+.plan b{font-weight:800}
+.plan a{color:#3a43b8;font-weight:800}
+.sub-list{margin:6px 0 0;padding-left:20px;font-size:15px}
+.task{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.task label{display:flex;align-items:center;gap:12px;flex:1;cursor:pointer;min-height:44px}
+.task input{appearance:none;width:32px;height:32px;border-radius:11px;border:2px solid #b9bde8;background:#fff;flex:none;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s}
+.task input:hover{transform:scale(1.08)}
+.task input:checked{background:linear-gradient(135deg,var(--pink),var(--peach));border-color:transparent}
+.task input.just{animation:pop .45s}
+.task input:checked::after{content:"";width:10px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35) rotate(-8deg)}100%{transform:scale(1)}}
+.tn{font-weight:700;display:block}
+.th{font-size:14px;color:var(--soft);display:block;line-height:1.35}
+.vid{border:0;border-radius:999px;padding:8px 14px;background:#eef0ff;color:#3a43b8;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;cursor:pointer;flex:none;transition:transform .15s}
+.vid:hover{transform:scale(1.06)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:700}
+.inp,.fld input,.fld select,.fld textarea{border:2px solid #dfe1fa;border-radius:14px;padding:10px 12px;font-size:16px;background:#fff;color:var(--ink);min-height:44px;width:100%;transition:border-color .2s,box-shadow .2s}
+.inp:focus,.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(255,140,198,.25)}
+textarea{resize:vertical;min-height:84px}
+.info p{margin:0 0 10px}.info ul,.info ol{margin:0 0 10px;padding-left:22px}.info li{margin-bottom:4px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.yes{background:#e3f7d2;color:#2f6b12}.no{background:#ffe3ef;color:#9b2457}.later{background:#fff0dc;color:#8a4a0c}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+.fl div{padding:7px 0;border-bottom:1px solid var(--line)}
+.bottle{display:flex;gap:18px;align-items:center}
+.bottle svg{width:74px;height:126px;flex:none}
+#wFill{transition:y .8s cubic-bezier(.3,1.3,.5,1)}
+.wave{animation:wave 3s linear infinite}
+@keyframes wave{to{transform:translateX(-40px)}}
+.big{font:700 clamp(34px,5vw,50px)/1.05 Comfortaa,sans-serif}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.goalbar{height:22px;border-radius:999px;background:#eef0ff;overflow:hidden;margin:10px 0}
+.goalbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--pink),var(--peach),var(--lime));background-size:300% 100%;border-radius:999px;transition:width .8s cubic-bezier(.3,1.4,.5,1);animation:shim 6s linear infinite}
+#aiOut{white-space:pre-wrap;margin-top:10px}
+details.info summary{cursor:pointer;font:700 19px Comfortaa,sans-serif;min-height:44px;display:flex;align-items:center;list-style:none}
+details.info summary::-webkit-details-marker{display:none}
+details.info summary::after{content:"+";margin-left:auto;font-size:26px;transition:transform .3s}
+details.info[open] summary::after{transform:rotate(45deg)}
+details.info[open]>:not(summary){animation:up .35s both}
+</style>
+<section id="v-sphere" class="hide view">
+  <div class="sgrid">
+  <div>
+  <div class="card">
+    <div class="shead"><img id="sImg" src="" alt=""><div><div class="muted">План на сегодня</div><h2 id="sTitle" style="margin:4px 0 0;font-size:clamp(24px,3vw,32px)"></h2></div></div>
+    <ol class="plan" id="sPlan"></ol>
+  </div>
+
+  <div class="card" id="x-food">
+    <h2>Вода</h2>
+    <div class="bottle"><svg viewBox="0 0 70 120" aria-hidden="true"><defs><clipPath id="bc"><path d="M24 4h22v14l10 12v82a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V30l10-12z"/></clipPath></defs><g clip-path="url(#bc)"><rect x="0" y="0" width="70" height="120" fill="#fff"/><svg id="wFill" x="0" y="120" width="70" height="130" overflow="visible"><path class="wave" d="M0 6 Q10 0 20 6 T40 6 T60 6 T80 6 T100 6 T120 6 V130 H0z" fill="#8fd3ff"/></svg></g><path d="M24 4h22v14l10 12v82a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V30l10-12z" fill="none" stroke="#7aa6f0" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div><div class="big" id="wNow">0 л</div><div class="muted" id="wGoal"></div></div></div>
+    <div class="btns"><button class="back grad" id="wB"></button><button class="back" id="wQ">+ 0,25 л</button><button class="back" id="wM">− 0,25 л</button></div>
+    <div class="row" style="margin-top:14px">
+      <label class="fld">Продукт на проверку<input type="text" id="f-new"></label>
+      <label class="fld">Реакция<select id="f-react"><option value="">пока не знаю</option><option>нет</option><option>небольшая</option><option>была</option></select></label>
+    </div>
+  </div>
+
+  <div class="card" id="x-sleep">
+    <h2>Как спала</h2>
+    <div class="row">
+      <label class="fld">Легла<input type="time" id="s-bed"></label>
+      <label class="fld">Уснула<input type="time" id="s-asleep"></label>
+      <label class="fld">Встала<input type="time" id="s-wake"></label>
+      <label class="fld">Просыпалась ночью, раз<input type="number" min="0" inputmode="numeric" id="s-wakes"></label>
+    </div>
+  </div>
+
+  <div class="card" id="x-walk">
+    <h2>Сколько гуляла</h2>
+    <div class="row"><label class="fld">Минут на улице<input type="number" min="0" inputmode="numeric" id="walkMin"></label></div>
+  </div>
+
+  <div class="card" id="x-soul">
+    <h2>Моя фраза телу сегодня</h2>
+    <label class="fld">Своими словами, одной фразой<textarea id="thanks" rows="2" placeholder="например: спасибо, что держишь меня, даже когда тяжело"></textarea></label>
+    <div class="row" style="margin-top:10px"><label class="fld">Прочитала страниц<input type="number" min="0" inputmode="numeric" id="pages"></label></div>
+  </div>
+
+  <div class="card" id="x-screen">
+    <h2>Экран сегодня</h2>
+    <p class="muted" style="margin-top:0">Экран — это всё сразу: Instagram, TikTok, YouTube, сериалы, обзоры. Цифру берите из «Экранного времени» в настройках iPhone.</p>
+    <div class="row"><label class="fld">Всего часов на экране<input type="number" min="0" step="0.5" inputmode="decimal" id="scr"></label><label class="fld">Из них Instagram и TikTok<input type="number" min="0" step="0.5" inputmode="decimal" id="scrI"></label></div>
+  </div>
+
+  <div class="card" id="x-money">
+    <h2>Цель: накопить и уехать к сестре</h2>
+    <div class="big" id="gSaved">$0</div>
+    <div class="muted" id="gOf"></div>
+    <div class="goalbar"><i id="gBar"></i></div>
+    <div class="row">
+      <label class="fld">Цель, $<input type="number" min="0" inputmode="numeric" id="g-target"></label>
+      <label class="fld">Заработала, $<input type="number" min="0" inputmode="decimal" id="g-add"></label>
+    </div>
+    <div class="btns"><button class="back grad" id="g-addBtn">Добавить</button><button class="back hide" id="aiBtn">Спросить Claude</button></div>
+    <div id="aiOut" class="muted"></div>
+    <p class="muted" style="margin:10px 0 0">Без сроков и дат. Это направление, а не экзамен.</p>
+  </div>
+
+  <div class="card" id="x-diary">
+    <h2>Дневник КПТ</h2>
+    <label class="fld" style="margin-bottom:8px">Какой<select id="k-type"><option value="ep">Тревожный эпизод</option><option value="th">Навязчивая мысль</option></select></label>
+    <div id="k-ep" class="row">
+      <label class="fld">Триггер (если был)<input id="k1" type="text"></label>
+      <label class="fld">Симптом<input id="k2" type="text"></label>
+      <label class="fld">Старая реакция<input id="k3" type="text"></label>
+      <label class="fld">Новая реакция<input id="k4" type="text"></label>
+    </div>
+    <div id="k-th" class="row hide">
+      <label class="fld">Мысль<input id="k5" type="text"></label>
+      <label class="fld">Почему может быть правдой<input id="k6" type="text"></label>
+      <label class="fld">Другое объяснение<input id="k7" type="text"></label>
+      <label class="fld">Противоположная мысль<input id="k8" type="text"></label>
+    </div>
+    <div class="btns"><button class="back grad" id="k-save">Сохранить запись</button><a class="back" href="#sos">SOS-карточки</a></div>
+    <div id="k-list" style="margin-top:10px"></div>
+  </div>
+  </div>
+
+  <div>
+  <div class="card">
+    <h2>Галочки</h2>
+    <div id="sTasks"></div>
+  </div>
+  <div class="card">
+    <h2>Что я сделала</h2>
+    <label class="fld">Пара слов — для себя, не для отчёта<textarea id="did" rows="3"></textarea></label>
+  </div>
+  <div id="sInfo"></div>
+  </div>
+  </div>
+</section>
+
+<template id="i-care"><details class="card info"><summary>Подробнее про уход</summary>
+<ul><li>Цинковая паста — утром точечно на воспаления, тонким слоем.</li><li>Скиноклир (азелаиновая кислота) — на ночь тонким слоем на чистую сухую кожу. Первые недели может пощипывать и шелушиться, это нормально. Если жжёт сильно — мажьте через день.</li><li>Не наносите цинковую пасту и скиноклир на одно место одновременно.</li><li>Маска для волос — в среду и воскресенье.</li></ul></details></template>
+
+<template id="i-pills"><details class="card info"><summary>Подробнее про таблетки и врачей</summary>
+<h3>Добавки</h3><ul><li>Новое — по одному: сначала цетиризин, через неделю псиллиум.</li><li>Псиллиум — за 2 часа до или через 2 часа после таблеток, с большим стаканом воды. Он ещё и снижает ЛПНП.</li><li>Хвойный концентрат — не пить: в нём папоротник орляк, а смолы раздражают желудок.</li><li>Перга — не раньше чем через 1–2 месяца, начиная с 2–3 гранул.</li><li>Витамин D 5000 — через 2–3 месяца сдать анализ, при уровне выше 50 нг/мл снизить до 2000.</li><li>Цетиризин можно пить долго, бросать постепенно.</li></ul>
+<h3>Сдать и показать врачу</h3><ul><li>Гинеколог: обильные и болезненные месячные — это лечится.</li><li>Общий анализ крови, ферритин, ТТГ.</li><li>Описторхоз и лямблии — анализ, а не «чистки».</li></ul></details></template>
+
+<template id="i-lfk"><details class="card info"><summary>Подробнее про ЛФК и шею</summary>
+<ul><li>ЛФК для шеи — каждый день понемногу, без боли. Лучше 10 минут ежедневно, чем час раз в неделю.</li><li>МФР мячиком — медленно, на болезненной точке задержаться и дышать 30–60 секунд. Шею и позвоночник мячиком не катать.</li><li>Красный свет — 15 минут на напряжённые мышцы: плечи, грудной отдел.</li></ul>
+<h3>Не делать из-за шеи</h3><p>Хруст и «вправления», висы, жим над головой, тяга за голову, тяга прямыми руками, вращение торса, скручивания с руками за головой.</p></details></template>
+
+<template id="i-strength"><details class="card info"><summary>Как делать силовые</summary>
+<ul><li>2 раза в неделю, 20–25 минут, между ними минимум день отдыха.</li><li>Нагрузка на 3–4 из 10: дышите носом и можете говорить. Пришлось открыть рот — пауза.</li><li>Останавливайтесь за пару повторов до жжения. Вниз опускайтесь медленно, на 3 счёта.</li><li>Не задерживайте дыхание: выдох на усилии.</li><li>После упражнений лёжа вставайте медленно: посидите минуту.</li><li>Две недели без откатов — добавьте по 2 повтора или третий подход.</li><li>Ощущение «могу ещё» — это адреналин, заканчивайте по плану.</li><li>Если идёте в зал — это вместо домашней тренировки, тренажёры сидя и лёгкий вес.</li></ul>
+<h3>Не делать</h3><p>Жим над головой, прыжки, бёрпи, скручивания с руками за головой, упражнения на шею с весом.</p></details></template>
+
+<template id="i-walk"><details class="card info"><summary>Как гулять с пользой</summary>
+<ul><li>Начинаем с 30 минут и каждые 2 недели прибавляем 10 минут, до часа.</li><li>Гуляйте днём при свете — это ещё и сдвигает часы сна на правильное время.</li><li>Ходить при СПОТ легче, чем стоять на месте: если закружилась голова — присядьте или переминайтесь с ноги на ногу.</li><li>Перед прогулкой выпейте воды. Зимой — тёплая обувь и шарф, но без перегрева.</li><li>Тяжёлый день — 15 минут тоже считаются.</li><li>Если на следующий день разбитость — вернитесь на прошлую длительность.</li></ul></details></template>
+
+<template id="i-food"><details class="card info"><summary>Подробнее про еду</summary>
+<h3>Главное правило</h3><p>Свежее или из морозилки — можно. Долго стоявшее, квашеное, выдержанное — пока нет. Готовьте на 3–4 дня, сразу раскладывайте по порциям и замораживайте. Остатки в холодильнике — до суток.</p>
+<h3>Почему пора возвращать продукты</h3><p>Строгая диета нужна 4–6 недель, а не навсегда. Слабость и тяга к сладкому — знак, что еды стало мало. План сам подсказывает, какой продукт проверить: по одному раз в 3 дня, маленькой порцией.</p>
+<h3>Силы и железо</h3><ul><li>Печень — раз в неделю, около 100 г. На холестерин заметно не повлияет.</li><li>Красное мясо — 2–3 раза в неделю, плюс гречка.</li><li>Белок 70–90 г в день: 2 яйца ≈ 12 г, 100 г мяса или рыбы ≈ 20–25 г, протеин ≈ 20–25 г, 200 г творога ≈ 30 г.</li><li>Чай с сахаром, зефир, пастила, мармелад — можно.</li></ul>
+<h3>ЛПНП 3,5</h3><p>Немного выше нормы, в 27 лет не опасно. Помогают псиллиум, овсянка, меньше колбасы и жирного. Стоит сдать ТТГ.</p>
+<h3>Можно / пока нет</h3><div class="fl">
+<div>Каши, яйца, свежее мясо и рыба, картошка, макароны, рис, хлеб</div><div><span class="pill yes">можно</span></div>
+<div>Свежие и замороженные овощи, кроме помидоров, шпината, баклажанов, грибов</div><div><span class="pill yes">можно</span></div>
+<div>Яблоки, груши, манго, черника, голубика, смородина</div><div><span class="pill yes">можно</span></div>
+<div>Безлактозное молоко, масло, свежий творог, молодой сыр</div><div><span class="pill yes">можно</span></div>
+<div>Зефир, пастила, мармелад, карамель, сушки, домашнее желе</div><div><span class="pill yes">можно</span></div>
+<div>Квашеная капуста, соленья, колбаса, выдержанный сыр, соусы, шоколад, чёрный чай</div><div><span class="pill no">пока нет</span></div>
+<div>Цитрусовые, киви, клубника, малина, ананас, авокадо</div><div><span class="pill no">пока нет</span></div>
+<div>Морковь по-корейски, сметана, кефир, бананы, холодец</div><div><span class="pill later">проверяем</span></div>
+</div></details></template>
+
+<template id="i-sleep"><details class="card info"><summary>Подробнее про сон</summary>
+<p>Внутренние часы сдвинуты на утро, плюс тревога и телефон. Это не лень. План каждые 4 дня сдвигает время на 30 минут раньше, пока не дойдёт до 23:30 и подъёма в 8:30.</p>
+<ul><li>Мелатонин — каждый день в одно и то же время из плана, даже если ещё не хочется спать.</li><li>Подъём по плану важнее, чем время отбоя. Сразу свет: шторы, окно, балкон.</li><li>Не спится 20–30 минут — встаньте, посидите при тусклом свете и вернитесь, когда потянет в сон.</li><li>Просыпаетесь от голода — перекус перед сном: творог, хлеб с маслом, тёплое молоко.</li><li>Сердце стучит, когда ложитесь, — при СПОТ и тревоге так бывает, это не опасно. Помогает выдох длиннее вдоха: вдох на 4, выдох на 6.</li></ul></details></template>
+
+<template id="i-soul"><details class="card info"><summary>Все техники и практики</summary>
+<h3>КПТ</h3><ul>
+<li><b>Отложить реакцию.</b> Волна тревоги — «стоп, подожду минуту и посмотрю». Потом две минуты.</li>
+<li><b>«А что дальше?»</b> На «а что если…» спокойно спрашивайте «ну и что дальше?», пока мысль не иссякнет.</li>
+<li><b>«Хотя я не знаю».</b> 5 минут добавляйте это в конец каждой мысли.</li>
+<li><b>Карусель мыслей.</b> Заметьте, куда крутятся мысли, и представьте вращение в обратную сторону 10 секунд.</li>
+<li><b>Разбиваем мысль.</b> Мысль чёрными буквами на белом медленно разлетается, как стекло.</li>
+<li><b>Переводчик.</b> Скажите пугающую мысль по-английски.</li>
+<li><b>Замедленная съёмка.</b> Проговорите страх очень медленно и подробно.</li>
+<li><b>Ответить мыслям.</b> «Окей, услышала, спасибо, подумаю потом». Можно резко и со злостью.</li>
+<li><b>Сдвиг мыслей.</b> Заметьте, с какой стороны головы «звучит» мысль, и мысленно перенесите её на другую.</li></ul>
+<h3>Огненный шар</h3><ol><li>Сядьте удобно, три медленных вдоха.</li><li>В солнечном сплетении — тёплый огонь.</li><li>Он по часовой стрелке расширяется и сжигает всё ненужное: усталость, вирусы, болезнь, тревогу.</li><li>Огонь выходит наружу и становится тёплым защитным кольцом — мягким, не обжигающим.</li><li>Побудьте в нём 1–3 минуты и на выдохе отпустите всё лишнее.</li></ol>
+<h3>Вода смывает</h3><p>В душе представьте, как вода стекает сверху вниз и уносит в слив болезнь, напряжение и тяжёлые мысли.</p>
+<h3>Фразы, которым мозг верит</h3><ul id="affList"></ul></details></template>
+
+<template id="i-screen"><details class="card info"><summary>Как меньше сидеть в Instagram</summary>
+<h3>Один раз настроить (iPhone)</h3><ol><li>Настройки → Экранное время → Лимиты приложений → Добавить лимит → Соцсети. Начните с 2 часов, потом меньше.</li><li>Уберите Instagram и TikTok с главного экрана в библиотеку приложений.</li><li>Вечером — фокусирование «Сон».</li><li>Чёрно-белый экран: Универсальный доступ → Дисплей и размер текста → Светофильтры → Оттенки серого.</li></ol>
+<h3>Почистить ленту</h3><ul><li>Отпишитесь от политики, новостей, страшилок про болезни и всех, после кого хуже.</li><li>Instagram: «Скрытые слова» и «Не интересует» на неприятных постах. TikTok: «Не интересует».</li><li>Подпишитесь на то, что радует: мультики, ИИ, уютное, путешествия.</li></ul><p>Залипли на час — это не провал. Отметили и пошли дальше.</p></details></template>
+
+<template id="i-home"><details class="card info"><summary>Зачем это всё</summary>
+<p>Сухой воздух и пыль раздражают нос и запускают гистамин. Увлажнитель, масло в нос и 10 минут уборки по зонам — без генеральных уборок, на которые нет сил. Каждый день план предлагает одну маленькую зону.</p></details></template>
+
+<template id="i-money"><details class="card info"><summary>Идеи для заработка</summary>
+<ul><li>Вы уже умеете то, за что платят: ИИ-инструменты и красивые мультики.</li><li>Можно предлагать короткие ролики и анимацию блогерам и маленьким бизнесам.</li><li>Портфолио — 3–5 лучших работ в одном месте.</li><li>Удалённую работу ищите на hh.kz и в фриланс-сервисах. Один отклик в день — уже много.</li></ul></details></template>
+
+<style>
+.cal-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.cal-h img{width:64px;height:64px;object-fit:contain;animation:bob 5s ease-in-out infinite}
+.nav-btn{width:48px;height:48px;border-radius:50%;border:0;background:#eef0ff;font-size:24px;font-weight:800;cursor:pointer;color:var(--ink);transition:transform .15s}
+.nav-btn:hover{transform:scale(1.1)}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.wd{text-align:center;font-size:13px;color:var(--soft);font-weight:800}
+.day{aspect-ratio:1;border:0;border-radius:18px;background:#f2f3ff;cursor:pointer;font-weight:800;color:var(--ink);position:relative;display:grid;place-items:center;font-size:15px;transition:transform .2s;animation:up .4s both;animation-delay:calc(var(--i)*12ms)}
+.day:hover{transform:scale(1.08)}
+.day.fill{background:linear-gradient(135deg,rgba(255,140,198,var(--a)),rgba(255,180,138,var(--a)))}
+.day.today{box-shadow:0 0 0 3px var(--acc),0 0 18px rgba(255,111,174,.6)}
+.day .w{position:absolute;bottom:5px;width:7px;height:7px;border-radius:50%;background:#4fb6ff}
+</style>
+<section id="v-calendar" class="hide view">
+  <div class="card" style="max-width:760px;margin-inline:auto">
+    <div class="cal-h"><button class="nav-btn" id="prevM" aria-label="Предыдущий месяц">‹</button><div style="display:flex;align-items:center;gap:10px"><img src="img/calendar.webp" alt=""><h2 id="monTtl" style="margin:0"></h2></div><button class="nav-btn" id="nextM" aria-label="Следующий месяц">›</button></div>
+    <div class="grid7" id="cal"></div>
+    <p class="muted" style="margin:14px 0 0">Чем ярче день, тем больше заботы о себе. Синяя точка — выпито 2 л и больше. Пустой день — просто пустой день: продолжайте с того места, где вы сейчас. Нажмите на день, чтобы открыть его.</p>
+  </div>
+</section>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 14px;scrollbar-width:none;flex-wrap:wrap}
+.chip{flex:none;border:0;border-radius:999px;padding:10px 16px;background:rgba(255,255,255,.3);color:#fff;font-weight:800;cursor:pointer;min-height:44px;transition:transform .15s,background .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip.on{background:#fff;color:var(--ink)}
+.soshead{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.soshead img{width:96px;height:auto;animation:bob 6s ease-in-out infinite}
+.sosc{font-size:19px;line-height:1.6}
+.sosc p{margin:0 0 14px;padding:14px 18px;background:rgba(246,243,233,.9);border-radius:20px;animation:up .45s both}
+.sosc p:nth-child(2){animation-delay:.1s}.sosc p:nth-child(3){animation-delay:.2s}.sosc p:nth-child(4){animation-delay:.3s}
+.sos-nav{display:flex;gap:8px;flex-wrap:wrap}
+.sos-nav button{flex:1;min-width:110px}
+.breath{width:90px;height:90px;border-radius:50%;margin:6px auto 0;background:radial-gradient(circle at 35% 30%,#fff,#c9c0ff 45%,#8fa2ff);box-shadow:0 0 40px rgba(201,192,255,.9);animation:breath 10s ease-in-out infinite;display:grid;place-items:center;color:#3a43b8;font-weight:800;font-size:13px}
+@keyframes breath{0%,100%{transform:scale(.8)}40%{transform:scale(1.15)}}
+</style>
+<section id="v-sos" class="hide view">
+  <div style="max-width:820px;margin-inline:auto">
+  <div class="chips" id="sosChips"></div>
+  <div class="card">
+    <div class="soshead"><img src="img/sos.webp" alt=""><h2 id="sosTtl" style="margin:0">Загружаю карточки…</h2></div>
+    <div class="sosc" id="sosBody"></div>
+    <div class="sos-nav"><button class="back" id="sosPrev">Предыдущая</button><button class="back grad" id="sosRnd">Случайная</button><button class="back" id="sosNext">Следующая</button></div>
+  </div>
+  <div class="breath" aria-hidden="true">дыши</div>
+  <p class="note" style="margin-top:12px">Шар растёт — вдох на 4. Сжимается — выдох на 6. Это пройдёт.</p>
+  </div>
+</section>
+
+<style>
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc)}
+.set-t{display:grid;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.set-t .h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800}
+</style>
+<section id="v-settings" class="hide view">
+  <div class="sgrid">
+  <div class="card">
+    <h2>Настройки</h2>
+    <label class="chk"><input type="checkbox" id="o-conf"> Конфетти, когда ставлю галочку</label>
+    <label class="chk"><input type="checkbox" id="o-calm"> Меньше движения (без анимаций)</label>
+    <label class="chk"><input type="checkbox" id="o-soft"> Приглушить фон</label>
+    <div class="row">
+      <label class="fld">Цель по воде, литров<input type="number" min="1" max="4" step="0.25" inputmode="decimal" id="o-water"></label>
+      <label class="fld">Моя бутылка, литров<input type="number" min="0.25" max="2" step="0.05" inputmode="decimal" id="o-bottle"></label>
+    </div>
+    <h3>Резервная копия</h3>
+    <p class="muted" style="margin:0 0 8px">Всё хранится в этом браузере. Раз в неделю сохраняйте копию, а чтобы перенести записи на другое устройство — загрузите её там.</p>
+    <div class="btns"><button class="back grad" id="bk-save">Сохранить копию</button><label class="back" style="cursor:pointer">Загрузить копию<input type="file" id="bk-load" accept=".json,application/json" style="display:none"></label></div>
+    <p class="muted" id="bk-msg" style="margin:8px 0 0"></p>
+  </div>
+  <div class="card">
+    <h2>Мои дела</h2>
+    <p class="muted" style="margin-top:0">Можно поменять ссылку на видео или скрыть дело, которое пока не нужно.</p>
+    <div id="setTasks"></div>
+    <h3>Добавить своё дело</h3>
+    <div class="row">
+      <label class="fld">Название<input type="text" id="n-name"></label>
+      <label class="fld">Сфера<select id="n-sph"></select></label>
+    </div>
+    <div class="btns"><button class="back grad" id="n-add">Добавить</button></div>
+  </div>
+  </div>
+</section>
+</main>
+</div>
+
+<style>
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:6px;padding:6px;background:rgba(255,255,255,.92);border-radius:999px;box-shadow:0 12px 40px rgba(20,30,140,.35);z-index:5}
+.tabs a{display:flex;align-items:center;gap:6px;justify-content:center;min-height:48px;padding:0 18px 0 12px;border-radius:999px;text-decoration:none;font-weight:800;font-size:15px;white-space:nowrap;color:var(--ink);transition:transform .15s,background .2s}
+.tabs a:hover{transform:translateY(-2px)}
+.tabs img{width:34px;height:34px;object-fit:contain;flex:none;max-width:none}
+.tabs a.on{background:linear-gradient(135deg,var(--pink),var(--peach));color:#fff}
+.tabs a.first{padding-left:18px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#fff;color:var(--ink);padding:12px 20px;border-radius:20px;font-weight:800;box-shadow:0 10px 30px rgba(20,30,140,.35);z-index:6;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;text-align:center;max-width:90%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:7}
+</style>
+<nav class="tabs">
+  <a href="#today" data-v="today" class="first">Сегодня</a>
+  <a href="#calendar" data-v="calendar"><img src="img/calendar.webp" alt="">Календарь</a>
+  <a href="#sos" data-v="sos"><img src="img/sos.webp" alt="">SOS</a>
+</nav>
+<div class="toast" id="toast"></div>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const dnum=s=>Math.round((parse(s)-new Date(2026,0,1))/864e5);
+const today=()=>ymd(new Date());
+const MON=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MONG=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const L=n=>(Math.round(n*100)/100).toLocaleString('ru-RU')+' л';
+const tm=m=>{m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+const YT='https://www.youtube.com/watch?v=';
+const START='2026-12-29';
+
+/* twinkles */
+{const st='<svg viewBox="0 0 24 24"><path d="M12 0c.6 6.5 5.5 11.4 12 12-6.5.6-11.4 5.5-12 12-.6-6.5-5.5-11.4-12-12C6.5 11.4 11.4 6.5 12 0z"/></svg>';
+ const P=[[6,14],[18,70],[30,8],[44,88],[58,22],[70,60],[84,12],[92,80],[12,46],[76,38]];
+ $('tws').innerHTML=P.map(([x,y],i)=>`<div class="tw" style="left:${x}%;top:${y}%;animation-delay:${-i*0.7}s;width:${14+i%3*6}px;height:${14+i%3*6}px">${st}</div>`).join('')}
+
+const SPH=[
+ ['care','Уход'],['pills','Таблетки'],['lfk','ЛФК и восстановление'],['strength','Силовые'],['walk','Ходьба и прогулки'],
+ ['food','Еда и вода'],['sleep','Сон'],['soul','Душа'],['screen','Экран'],['home','Дом'],['money','Деньги и блог']
+];
+const SN=Object.fromEntries(SPH.map(s=>[s[0],s]));
+const STR_DAYS=[1,4];
+const BASE=[
+ {id:'hair',n:'Расчесать волосы',s:'care'},
+ {id:'cream',n:'Крем для лица',s:'care'},
+ {id:'zinc',n:'Цинковая паста на воспаления',h:'утром, точечно',s:'care'},
+ {id:'face',n:'Массаж лица',s:'care',l:YT+'4t2zLaMcUTo'},
+ {id:'skin',n:'Скиноклир на ночь',h:'тонким слоем на сухую кожу',s:'care'},
+ {id:'mask',n:'Маска для волос',s:'care',days:[3,0]},
+ {id:'zoloft',n:'Золофт 150 мг',h:'днём, как обычно',s:'pills'},
+ {id:'omacor',n:'Омакор 1000 мг',h:'с едой',s:'pills'},
+ {id:'vitd',n:'Витамин D',h:'с едой, где есть жир',s:'pills'},
+ {id:'coll',n:'Коллаген 5 г',h:'до тренировки или днём',s:'pills'},
+ {id:'psyl',n:'Псиллиум',h:'с 7-го дня после цетиризина; ±2 ч от таблеток',s:'pills'},
+ {id:'cet',n:'Цетиризин 10 мг',h:'вечером',s:'pills'},
+ {id:'mel',n:'Мелатонин',h:'по времени из плана сна',s:'pills'},
+ {id:'lfk',n:'ЛФК для шеи',s:'lfk',l:YT+'9dbux7HxF-Y'},
+ {id:'ball',n:'МФР мячиком — всё тело',s:'lfk',l:YT+'wuhc2xaez5M'},
+ {id:'red',n:'Красный свет 15 минут',s:'lfk'},
+ {id:'str',n:'Силовая дома по плану',s:'strength',days:STR_DAYS},
+ {id:'walk',n:'Прогулка на улице',s:'walk'},
+ {id:'protein',n:'Белок в каждом приёме еды',s:'food'},
+ {id:'fresh',n:'Ела свежее или из морозилки',s:'food'},
+ {id:'test',n:'Попробовала продукт на проверку',h:'маленькая порция',s:'food'},
+ {id:'light',n:'Утром сразу свет 10 минут',s:'sleep'},
+ {id:'dim',n:'За час до сна — тусклый свет',s:'sleep'},
+ {id:'phone',n:'Телефон на зарядку подальше от кровати',s:'sleep'},
+ {id:'tech',n:'Техника КПТ дня',s:'soul'},
+ {id:'prac',n:'Практика дня',s:'soul'},
+ {id:'read',n:'Почитать Бернхардта',s:'soul'},
+ {id:'noinsta',n:'Instagram сегодня не открывала',s:'screen'},
+ {id:'clean',n:'Без информационного шума и негатива',s:'screen'},
+ {id:'chal',n:'Задание дня для экрана',s:'screen'},
+ {id:'humid',n:'Включить увлажнитель',s:'home'},
+ {id:'oil',n:'Персиковое масло в нос',s:'home'},
+ {id:'eyes',n:'Капли в глаза',s:'home'},
+ {id:'zone',n:'10 минут: зона дня',s:'home'},
+ {id:'step',n:'Шаг к деньгам на сегодня',s:'money'}
+];
+const PRAC=[
+ {n:'Огненный шар',t:'3 минуты: огонь в солнечном сплетении расширяется по часовой стрелке и становится тёплым защитным кольцом. Инструкция внизу страницы.'},
+ {n:'Расслабление по Джекобсону',l:YT+'lik1QqaKLLU'},
+ {n:'Дыхание для блуждающего нерва',l:YT+'qaqKcw8Lqhw'},
+ {n:'Мантры',l:YT+'kuNL_9Bxkek'},
+ {n:'Вода смывает',t:'В душе представьте, как вода уносит в слив болезнь, напряжение и тяжёлые мысли.'},
+ {n:'Практика из подборки',l:YT+'JRfchNhZfy8'},
+ {n:'Мантры, вторая подборка',l:YT+'pS-t3Tgeocc'}
+];
+const TECH=['Отложить реакцию: на волну тревоги скажите «подожду минуту».','«А что дальше?» — на каждое «а что если» спокойно спрашивайте «и что дальше?».','«Хотя я не знаю» — 5 минут добавляйте в конец каждой мысли.','Карусель мыслей: представьте, что мысли крутятся в обратную сторону, 10 секунд.','Разбиваем мысль: она чёрными буквами медленно разлетается, как стекло.','Переводчик: скажите тревожную мысль по-английски.','Замедленная съёмка: проговорите страх очень медленно и подробно.','Ответить мыслям: «окей, услышала, спасибо, подумаю потом».','Сдвиг мыслей: перенесите «звучащую» мысль на другую сторону головы.','Запишите один тревожный эпизод в дневник: триггер, симптом, старая и новая реакция.'];
+const CHAL=['Отпишитесь от 3 аккаунтов, после которых становится хуже.','Уберите Instagram с главного экрана в библиотеку приложений.','Поставьте лимит на соцсети в «Экранном времени».','После 21:00 включите оттенки серого.','Добавьте 5 «Скрытых слов» в Instagram: политика, война, болезнь и всё, что пугает.','Перед сном — подкаст или мантры вместо ленты.','Нажмите «Не интересует» на 5 неприятных постах или видео.','Подпишитесь на 3 аккаунта, которые радуют: мультики, ИИ, уют.','Смотрите YouTube только сидя за столом, не в кровати.'];
+const ZONE=['Отдых. Только проветрить комнату.','Стол и тумбочка — протереть пыль.','Подоконник — протереть и проветрить 10 минут.','Пол у кровати — влажной тряпкой.','Полки — пыль с одной полки.','Сменить наволочку.','Разобрать одну поверхность, где копятся вещи.'];
+const STEP=['Отдых. Можно записать идеи для блога.','Откликнуться на 1 удалённую вакансию (hh.kz или фриланс-сервис).','Сделать 1 короткий мультик или ролик для блога.','Добавить 1 работу в портфолио.','Откликнуться на 1 вакансию или написать 1 человеку с предложением ролика.','Выложить пост или ролик в блог.','Попробовать 1 новый ИИ-инструмент 20 минут.'];
+const STR=['Разминка 5 минут: шаги на месте, круги плечами (головой не крутить).','Ягодичный мост — 2 × 10, наверху задержка 3 секунды.','Приседания к стулу — 2 × 10: коснуться стула и встать.','Отжимания от стены — 2 × 10.','Отведение ноги лёжа на боку — 2 × 10 на каждую.','«Мёртвый жук» лёжа — 2 × 6 на сторону, поясница прижата к полу.','Планка на коленях — 2 × 15–20 секунд, дышать.'];
+const FOODTIP=['Красное мясо и свежая капуста или смородина — витамин C помогает железу.','Гречка с мясом — железо и белок.','Сегодня день печени: 100 г говяжьей или куриной.','Свари суп на 3–4 дня и сразу заморозь порции.','Добавь протеин или творог в перекус.','Рыба: щука или рыбные котлеты из свежей рыбы.','Овсянка на безлактозном молоке — для ЛПНП.'];
+const TEST=['морковь по-корейски (домашняя, свежая)','сметана','кефир','банан (не перезрелый)','молодой твёрдый сыр','помидор','кусочек шоколада','холодец (свежий, без горчицы)'];
+const AFF=['Моё тело каждый день понемногу восстанавливается.','Мне бывает тяжело, и я всё равно забочусь о себе.','Я каждый день делаю шаг к своим деньгам и к переезду.','Я в безопасности, моё сердце и сосуды справляются.','Мне не нужно всё на 100%. Достаточно маленького шага.','Тревога — это сигнализация, а не опасность. Она пройдёт.','Я больше своих мыслей.'];
+const KIND=['Ты молодец','Маленький шаг — тоже шаг','Тело говорит спасибо','Вот это забота','Мягко и спокойно — так держать'];
+
+let S={settings:{confetti:true,soft:false,calm:false,wgoal:2.5,bottle:0.5},tasks:{},custom:[],goal:0,saved:0,earned:[]};
+let D={},K=[],view='today',sph='care',sel=today(),calM=new Date();calM.setDate(1);
+let db=null,ready=false,sample=null;
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+{const c=LS.get('md:S');if(c)S=Object.assign(S,c);const d=LS.get('md:D');if(d)D=d;const k=LS.get('md:K');if(k)K=k}
+const fixS=()=>{S.settings=Object.assign({confetti:true,soft:false,calm:false,wgoal:2.5,bottle:0.5},S.settings||{});S.tasks=S.tasks||{};S.custom=(S.custom||[]).map(t=>Object.assign({},t,{s:SN[t.s]?t.s:t.s==='body'?'lfk':'home'}))};
+fixS();
+const wday=ds=>parse(ds).getDay();
+const tasksAll=()=>BASE.concat(S.custom).map(t=>Object.assign({},t,S.tasks[t.id]||{})).filter(t=>!t.hidden);
+const tasks=ds=>tasksAll().filter(t=>!t.days||t.days.includes(wday(ds)));
+const setH=(el,h)=>{if(el._h!==h){el.innerHTML=h;el._h=h}};
+const day=d=>{const x=D[d]||(D[d]={date:d});x.c=x.c||{};x.w=x.w||{};return x};
+
+const pend={},timers={};
+function save(path,obj,k){
+  LS.set('md:'+k,k==='D'?D:k==='K'?K:S);
+  return;
+  pend[path]=obj;clearTimeout(timers[path]);
+  timers[path]=setTimeout(async()=>{const o=pend[path];try{await db.doc(path).set(JSON.parse(JSON.stringify(o)))}catch(e){status('Не получилось сохранить в облако, проверьте интернет. На этом устройстве всё сохранено.')}delete pend[path]},500);
+}
+const saveDay=d=>save('me/state/days/'+d,day(d),'D');
+const saveS=()=>save('me/state',{settings:S.settings,tasks:S.tasks,custom:S.custom,goal:S.goal,saved:S.saved,earned:S.earned},'S');
+function status(t){const s=$('status');s.textContent=t||'';s.classList.toggle('hide',!t)}
+
+/* plans */
+function sleepPlan(ds){const k=Math.max(0,Math.floor((dnum(ds)-dnum(START))/4));const bed=Math.max(23*60+30,27*60-k*30);return{bed:tm(bed),mel:tm(bed-150),wake:tm(bed+9*60)}}
+function testOf(ds){const k=Math.floor((dnum(ds)-dnum(START))/3);return k>=0&&k<TEST.length?TEST[k]:null}
+function walkMin(ds){const w=Math.max(0,Math.floor((dnum(ds)-dnum(START))/14));return Math.min(60,30+w*10)}
+function plan(s,ds){
+  const n=dnum(ds),wd=wday(ds),sp=sleepPlan(ds);
+  switch(s){
+  case'care':return['<b>Утро:</b> расчесать волосы → крем → цинковая паста точечно.','<b>Массаж лица</b> — по видео, 5–10 минут.','<b>Вечер:</b> скиноклир тонким слоем на чистую сухую кожу.',(wd===3||wd===0)?'<b>Сегодня день маски для волос.</b>':'Маска для волос — в среду и воскресенье.'];
+  case'pills':return['<b>Днём:</b> Золофт.','<b>С едой:</b> Омакор и витамин D. Коллаген — до тренировки или днём.','<b>Псиллиум</b> — если прошла неделя с цетиризина: за 2 часа до или через 2 часа после таблеток.','<b>Вечером:</b> цетиризин. <b>Мелатонин в '+sp.mel+'</b>.'];
+  case'lfk':return['<b>ЛФК для шеи</b> — по видео, 10–15 минут, без боли.','<b>МФР мячиком всё тело</b> — по видео. Шею и позвоночник не катать.','<b>Красный свет</b> 15 минут на плечи и грудной отдел.'];
+  case'strength':return STR_DAYS.includes(wd)?['<b>Силовая дома, 20–25 минут.</b> Нагрузка на 3–4 из 10, дышать носом.'].concat(STR.map(x=>esc(x))):['<b>Сегодня отдых от силовых.</b> Мышцы растут, пока отдыхают.','Следующая силовая — в '+(wd<1||wd>=4?'понедельник':'четверг')+'.','Можно сделать ЛФК и прогулку.'];
+  case'walk':{const m=walkMin(ds);return['<b>Прогулка '+m+' минут</b> на улице, лучше днём при свете.','Перед выходом — стакан воды.','Темп — когда можно спокойно разговаривать.','Тяжёлый день — 15 минут тоже считаются.']}
+  case'food':{const t=testOf(ds);return['Вода: <b>'+L(S.settings.wgoal)+'</b> за день, лучше равномерно.','Белок в каждом приёме еды, всего 70–90 г.','<b>'+esc(FOODTIP[wd])+'</b>',t?'Продукт на проверку: <b>'+esc(t)+'</b>. Маленькая порция, реакцию отметьте ниже.':'Все продукты проверены — запишите, что подошло.']}
+  case'sleep':return['<b>Подъём в '+sp.wake+'</b> — сразу свет 10 минут.','<b>Мелатонин в '+sp.mel+'</b>, даже если ещё не хочется спать.','Свет приглушить за час до сна. Телефон — на зарядку подальше.','<b>Лечь в '+sp.bed+'</b>. Не спится 20–30 минут — встать и вернуться позже.'];
+  case'soul':{const p=PRAC[n%PRAC.length];return['<b>Техника КПТ:</b> '+esc(TECH[n%TECH.length]),'<b>Практика:</b> '+esc(p.n)+(p.l?' — <a href="'+esc(p.l)+'" target="_blank" rel="noopener">видео</a>':'. '+esc(p.t)),'<b>Фраза телу</b> — напишите свою ниже.','Почитать Бернхардта — хоть 5 страниц.']}
+  case'screen':return['Instagram сегодня можно не открывать вообще.','<b>Задание:</b> '+esc(CHAL[n%CHAL.length]),'Без новостей, политики и страшилок.','Вечером впишите часы из «Экранного времени».'];
+  case'home':return['Увлажнитель, персиковое масло в нос, капли в глаза.','<b>10 минут:</b> '+esc(ZONE[wd])];
+  case'money':return['<b>'+esc(STEP[wd])+'</b>','Нет сил — сделайте хотя бы 5 минут.','Заработали — добавьте сумму в цель.'];
+  }return[];
+}
+
+/* views */
+const VIEWS=['today','sphere','calendar','sos','settings'];
+function route(){
+  const h=location.hash.slice(1)||'today';
+  if(h.startsWith('s-')&&SN[h.slice(2)]){view='sphere';sph=h.slice(2)}else view=VIEWS.includes(h)&&h!=='sphere'?h:'today';
+  for(const v of VIEWS){const el=$('v-'+v);el.classList.toggle('hide',v!==view);if(v===view){el.style.animation='none';void el.offsetWidth;el.style.animation=''}}
+  document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+  $('home').classList.toggle('hide',view==='today');
+  const T={today:sel===today()?'Сегодня':'Запись за день',calendar:'Календарь',sos:'Всё пройдёт',settings:'Настройки',sphere:SN[sph]?SN[sph][1]:''};
+  $('ttl').textContent=T[view];
+  render();scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+
+function render(){
+  document.body.classList.toggle('soft',!!S.settings.soft);
+  document.body.classList.toggle('calm',!!S.settings.calm);
+  const d=parse(sel);$('sub').textContent=d.getDate()+' '+MONG[d.getMonth()]+', '+WD[d.getDay()]+(sel!==today()?' · не сегодня':'');
+  if(view==='today')renderToday();
+  if(view==='sphere')renderSphere();
+  if(view==='calendar')renderCal();
+  if(view==='sos')renderSos();
+  if(view==='settings')renderSet();
+}
+
+function renderToday(){
+  const dd=day(sel),T=tasks(sel),done=T.filter(t=>dd.c[t.id]).length;
+  $('ringBar').style.width=(T.length?done/T.length*100:0)+'%';
+  const word=n=>n%10===1&&n%100!==11?'дело':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дела':'дел';
+  $('cnt').textContent=done?'Сегодня уже '+done+' '+word(done)+' заботы о себе':'Первая галочка — самая важная';
+  $('phrase').textContent=AFF[dnum(sel)%AFF.length];
+  $('toToday').classList.toggle('hide',sel===today());
+  setH($('tiles'),SPH.map(([s,name],i)=>{
+    const ts=T.filter(t=>t.s===s),k=ts.filter(t=>dd.c[t.id]).length;
+        return`<a class="tile${ts.length&&k===ts.length?' done':''}" href="#s-${s}" style="--i:${i}"><img src="img/${s}.webp" alt=""><div><b>${esc(name)}</b></div></a>`;
+  }).join(''));
+}
+
+function renderSphere(){
+  const dd=day(sel);
+  $('sImg').src='img/'+sph+'.webp';
+  $('sTitle').textContent=SN[sph][1];
+  setH($('sPlan'),plan(sph,sel).map((x,i)=>`<li style="--i:${i}">${x}</li>`).join(''));
+  const show={food:'food',sleep:'sleep',walk:'walk',soul:'soul',screen:'screen',money:'money',diary:'soul'};
+  for(const x in show)$('x-'+x).classList.toggle('hide',show[x]!==sph);
+  const T=tasks(sel).filter(t=>t.s===sph);
+  setH($('sTasks'),T.map(t=>{
+    const link=t.l&&/^https:\/\//.test(t.l)?`<a class="vid" href="${esc(t.l)}" target="_blank" rel="noopener">видео</a>`:'';
+    const name=t.id==='walk'?'Прогулка '+walkMin(sel)+' минут на улице':t.n;
+    return`<div class="task"><label><input type="checkbox" data-t="${esc(t.id)}" ${dd.c[t.id]?'checked':''}><span><span class="tn">${esc(name)}</span>${t.h?`<span class="th">${esc(t.h)}</span>`:''}</span></label>${link}</div>`;
+  }).join('')||'<p class="muted" style="margin:0">Сегодня здесь отдых. Ничего отмечать не нужно.</p>');
+  const si=$('sInfo');if(si._s!==sph){si._s=sph;si.innerHTML='';const tpl=$('i-'+sph);if(tpl)si.appendChild(tpl.content.cloneNode(true));const al=$('affList');if(al)al.innerHTML=AFF.map(a=>`<li>${esc(a)}</li>`).join('')}
+  const setv=(id,v)=>{const e=$(id);if(document.activeElement!==e)e.value=v??''};
+  setv('did',dd.w[sph]);
+  if(sph==='food'){renderWater();setv('f-new',(dd.food&&dd.food.nw)||testOf(sel)||'');setv('f-react',dd.food&&dd.food.react)}
+  if(sph==='sleep'){const s=dd.sleep||{};setv('s-bed',s.bed);setv('s-asleep',s.asleep);setv('s-wake',s.wake);setv('s-wakes',s.wakes)}
+  if(sph==='walk')setv('walkMin',dd.walkMin);
+  if(sph==='soul'){setv('thanks',dd.thanks);setv('pages',dd.pages);renderK()}
+  if(sph==='screen'){setv('scr',dd.scr);setv('scrI',dd.scrI)}
+  if(sph==='money')renderGoal();
+}
+$('sTasks').addEventListener('change',e=>{
+  const id=e.target.dataset.t;if(!id)return;const dd=day(sel);
+  if(e.target.checked){dd.c[id]=true;e.target.classList.add('just');celebrate(e.target)}else delete dd.c[id];
+  saveDay(sel);
+  const T=tasks(sel).filter(t=>t.s===sph);if(e.target.checked&&T.length&&T.every(t=>dd.c[t.id]))setTimeout(()=>{celebrate($('sImg'),true);toast('Вся сфера на сегодня — готово!')},400);
+});
+function renderWater(){
+  const dd=day(sel),w=+dd.wl||0,g=S.settings.wgoal||2.5,b=S.settings.bottle||0.5;
+  $('wNow').textContent=L(w);$('wGoal').textContent='из '+L(g)+(w>=g?' — готово!':'');
+  const f=Math.min(1,w/g);$('wFill').setAttribute('y',String(120-f*114));
+  $('wB').textContent='+ бутылка '+L(b);
+}
+function addW(v){const dd=day(sel),g=S.settings.wgoal||2.5,was=+dd.wl||0;dd.wl=Math.max(0,Math.round((was+v)*100)/100);if(v>0)celebrate($('wB'),was<g&&dd.wl>=g);saveDay(sel);renderWater()}
+$('wB').addEventListener('click',()=>addW(S.settings.bottle||0.5));
+$('wQ').addEventListener('click',()=>addW(0.25));
+$('wM').addEventListener('click',()=>addW(-0.25));
+const bind=(id,fn)=>{const e=$(id);e.addEventListener(e.tagName==='SELECT'?'change':'input',()=>{fn(day(sel),e.value);saveDay(sel)})};
+bind('did',(d,v)=>d.w[sph]=v);
+bind('f-new',(d,v)=>(d.food=d.food||{}).nw=v);
+bind('f-react',(d,v)=>(d.food=d.food||{}).react=v);
+bind('s-bed',(d,v)=>(d.sleep=d.sleep||{}).bed=v);
+bind('s-asleep',(d,v)=>(d.sleep=d.sleep||{}).asleep=v);
+bind('s-wake',(d,v)=>(d.sleep=d.sleep||{}).wake=v);
+bind('s-wakes',(d,v)=>(d.sleep=d.sleep||{}).wakes=v);
+bind('walkMin',(d,v)=>d.walkMin=v);
+bind('thanks',(d,v)=>d.thanks=v);
+bind('pages',(d,v)=>d.pages=v);
+bind('scr',(d,v)=>d.scr=v);
+bind('scrI',(d,v)=>d.scrI=v);
+$('toToday').addEventListener('click',()=>{sel=today();route()});
+
+/* kpt */
+$('k-type').addEventListener('change',e=>{$('k-ep').classList.toggle('hide',e.target.value!=='ep');$('k-th').classList.toggle('hide',e.target.value!=='th')});
+$('k-save').addEventListener('click',()=>{
+  const t=$('k-type').value,ids=t==='ep'?['k1','k2','k3','k4']:['k5','k6','k7','k8'];
+  const v=ids.map(i=>$(i).value.trim());if(!v.some(Boolean))return;
+  const id=String(Date.now()),e={id,t,v,d:today()};K.unshift(e);save('me/state/kpt/'+id,e,'K');
+  ids.forEach(i=>$(i).value='');renderK();celebrate($('k-save'));
+});
+function renderK(){
+  const L1=['Триггер','Симптом','Было','Стало'],L2=['Мысль','Доводы','Другое объяснение','Противоположная мысль'];
+  $('k-list').innerHTML=K.slice(0,10).map(e=>{const T=e.t==='ep'?L1:L2,d=parse(e.d);return`<div class="task" style="display:block"><div class="muted">${d.getDate()} ${MONG[d.getMonth()]}</div>${e.v.map((x,i)=>x?`<div><b>${T[i]}:</b> ${esc(x)}</div>`:'').join('')}</div>`}).join('')||'<p class="muted" style="margin:0">Пока записей нет. Первая запись — уже практика.</p>';
+}
+
+/* goal */
+function renderGoal(){
+  const t=+S.goal||0,s=+S.saved||0;
+  $('gSaved').textContent='$'+s.toLocaleString('ru-RU');
+  $('gOf').textContent=t?'из $'+t.toLocaleString('ru-RU'):'Впишите сумму цели ниже';
+  $('gBar').style.width=(t?Math.min(100,s/t*100):0)+'%';
+  if(document.activeElement!==$('g-target'))$('g-target').value=t||'';
+}
+$('g-target').addEventListener('input',e=>{S.goal=+e.target.value||0;saveS();renderGoal()});
+$('g-addBtn').addEventListener('click',()=>{const v=+$('g-add').value;if(!v)return;S.saved=(+S.saved||0)+v;S.earned=(S.earned||[]).concat({d:today(),v});$('g-add').value='';saveS();renderGoal();celebrate($('g-addBtn'),true)});
+$('aiBtn').addEventListener('click',async()=>{
+  const out=$('aiOut');if(!sample){out.textContent='Эта кнопка пока недоступна.';return}
+  out.textContent='Думаю…';
+  const prompt='Ты мягкий помощник. Девушка 27 лет, живёт в Казахстане, хочет накопить деньги и переехать к сестре во Вьетнам. Ищет любую удалённую работу (ИИ, проекты), ведёт блог про ИИ и делает красивые мультики с помощью ИИ. У неё депрессия и тревога, мало сил, сроки и давление пугают. Сегодня по её плану: '+STEP[wday(sel)]+' Предложи ОДИН очень маленький конкретный шаг к заработку на сегодня (10–30 минут) и одну ещё более лёгкую версию на случай, если сил совсем нет. По-русски, тепло, коротко, без давления и без слова «должна».';
+  try{const r=await sample(prompt,{onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+  catch(e){out.textContent=e&&e.code==='rate_limited'?'Слишком много запросов, попробуйте чуть позже.':'Не получилось получить ответ. Попробуйте позже.'}
+});
+
+/* calendar */
+function renderCal(){
+  const y=calM.getFullYear(),m=calM.getMonth();
+  $('monTtl').textContent=MON[m][0].toUpperCase()+MON[m].slice(1)+' '+y;
+  const first=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+  let h=['пн','вт','ср','чт','пт','сб','вс'].map(x=>`<div class="wd">${x}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=n;d++){
+    const k=y+'-'+pad(m+1)+'-'+pad(d),dd=D[k],ids=tasks(k).map(t=>t.id),c=dd&&dd.c?ids.filter(id=>dd.c[id]).length:0;
+    h+=`<button class="day${c?' fill':''}${k===today()?' today':''}" data-d="${k}" style="--i:${d};--a:${(0.25+Math.min(1,c/(ids.length||1))*0.75).toFixed(2)}">${d}${dd&&(+dd.wl||0)>=2?'<span class="w"></span>':''}</button>`;
+  }
+  $('cal').innerHTML=h;
+}
+$('cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;location.hash='today'});
+$('prevM').addEventListener('click',()=>{calM.setMonth(calM.getMonth()-1);renderCal()});
+$('nextM').addEventListener('click',()=>{calM.setMonth(calM.getMonth()+1);renderCal()});
+
+/* sos */
+let SOS=[],sg='Тревога',si=0;
+fetch('sos.json').then(r=>r.json()).then(j=>{SOS=j;if(view==='sos')renderSos()}).catch(()=>{$('sosTtl').textContent='Карточки не загрузились, обновите страницу'});
+function renderSos(){
+  if(!SOS.length)return;
+  const gs=[...new Set(SOS.map(c=>c.g))];
+  $('sosChips').innerHTML=gs.map(g=>`<button class="chip${g===sg?' on':''}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
+  const Ls=SOS.filter(c=>c.g===sg);si=(si%Ls.length+Ls.length)%Ls.length;const c=Ls[si];
+  $('sosTtl').textContent=c.t.replace(/^Карточк[аи][\s-]*/i,'').replace(/^./,x=>x.toUpperCase())+' · '+(si+1)+' из '+Ls.length;
+  $('sosBody').innerHTML=c.p.map(p=>`<p>${esc(p)}</p>`).join('');
+}
+$('sosChips').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;sg=b.dataset.g;si=0;renderSos()});
+$('sosPrev').addEventListener('click',()=>{si--;renderSos()});
+$('sosNext').addEventListener('click',()=>{si++;renderSos()});
+$('sosRnd').addEventListener('click',()=>{si=Math.floor(Math.random()*999);renderSos()});
+
+/* settings */
+$('n-sph').innerHTML=SPH.map(s=>`<option value="${s[0]}">${esc(s[1])}</option>`).join('');
+function renderSet(){
+  $('o-conf').checked=!!S.settings.confetti;$('o-soft').checked=!!S.settings.soft;$('o-calm').checked=!!S.settings.calm;
+  if(document.activeElement!==$('o-water'))$('o-water').value=S.settings.wgoal;
+  if(document.activeElement!==$('o-bottle'))$('o-bottle').value=S.settings.bottle;
+  if($('setTasks').contains(document.activeElement))return;
+  const all=BASE.concat(S.custom).map(t=>Object.assign({},t,S.tasks[t.id]||{}));
+  $('setTasks').innerHTML=all.map(t=>`<div class="set-t"><div class="h"><span>${esc(t.n)} <span class="muted">· ${esc(SN[t.s]?SN[t.s][1]:'')}</span></span><label class="chk" style="min-height:0;font-size:14px"><input type="checkbox" data-hide="${esc(t.id)}" ${t.hidden?'checked':''}> скрыть</label></div><input class="inp" type="url" placeholder="ссылка на видео" data-link="${esc(t.id)}" value="${esc(t.l||'')}"></div>`).join('');
+}
+$('o-conf').addEventListener('change',e=>{S.settings.confetti=e.target.checked;saveS()});
+$('o-soft').addEventListener('change',e=>{S.settings.soft=e.target.checked;saveS();render()});
+$('o-calm').addEventListener('change',e=>{S.settings.calm=e.target.checked;saveS();render()});
+$('o-water').addEventListener('input',e=>{const v=+e.target.value;if(v>=1&&v<=4){S.settings.wgoal=v;saveS()}});
+$('o-bottle').addEventListener('input',e=>{const v=+e.target.value;if(v>=0.25&&v<=2){S.settings.bottle=v;saveS()}});
+$('setTasks').addEventListener('change',e=>{
+  const h=e.target.dataset.hide,l=e.target.dataset.link;
+  if(h){(S.tasks[h]=S.tasks[h]||{}).hidden=e.target.checked;saveS()}
+  if(l){const v=e.target.value.trim();if(v&&!/^https:\/\//.test(v))return;(S.tasks[l]=S.tasks[l]||{}).l=v;saveS()}
+});
+$('n-add').addEventListener('click',()=>{const n=$('n-name').value.trim();if(!n)return;S.custom=S.custom.concat({id:'c'+Date.now(),n,s:$('n-sph').value});$('n-name').value='';saveS();$('setTasks').innerHTML='';renderSet()});
+
+/* celebrate */
+const cv=$('fx'),cx=cv.getContext('2d');let P=[],raf=0,tt;
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1900)}
+function star(x,y,r,rot){cx.save();cx.translate(x,y);cx.rotate(rot);cx.beginPath();for(let i=0;i<4;i++){cx.rotate(Math.PI/2);cx.quadraticCurveTo(r*.12,r*.12,0,r)}cx.fill();cx.restore()}
+function celebrate(el,big){
+  toast(KIND[Math.floor(Math.random()*KIND.length)]);
+  if(!S.settings.confetti||S.settings.calm||calm.matches)return;
+  const r=el.getBoundingClientRect(),dpr=devicePixelRatio||1;
+  cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const cols=['#ff8cc6','#ffb48a','#c6ef6a','#b7a6ff','#8fd3ff','#fff3a6','#ffffff'];
+  for(let i=0;i<(big?80:30);i++)P.push({x:r.left+r.width/2,y:r.top+r.height/2,vx:(Math.random()-.5)*(big?10:6),vy:-Math.random()*(big?10:6)-2,s:4+Math.random()*6,c:cols[i%cols.length],a:1,rot:Math.random()*6,st:i%4===0});
+  if(!raf)raf=requestAnimationFrame(tick);
+}
+function tick(){
+  cx.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>p.a>0.02);
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=0.2;p.vx*=0.98;p.a-=0.015;p.rot+=0.08;cx.globalAlpha=Math.max(p.a,0);cx.fillStyle=p.c;if(p.st)star(p.x,p.y,p.s*1.6,p.rot);else{cx.beginPath();cx.ellipse(p.x,p.y,p.s,p.s*0.6,p.rot,0,7);cx.fill()}}
+  raf=P.length?requestAnimationFrame(tick):0;
+}
+
+/* backup */
+$('bk-save').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify({v:1,S,D,K},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moy-den-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
+  $('bk-msg').textContent='Копия сохранена в загрузки.';
+});
+$('bk-load').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const j=JSON.parse(await f.text());if(!j||!j.S||!j.D)throw 0;
+    S=Object.assign(S,j.S);fixS();D=Object.assign({},D,j.D);K=Array.isArray(j.K)?j.K:K;
+    LS.set('md:S',S);LS.set('md:D',D);LS.set('md:K',K);$('bk-msg').textContent='Копия загружена.';render()}
+  catch(err){$('bk-msg').textContent='Не получилось прочитать файл.'}
+  e.target.value='';
+});
+
+/* boot */
+route();
+document.body.classList.add('loading');
+const giveUp=setTimeout(()=>{if(!ready){ready=true;document.body.classList.remove('loading');status('Долго не грузится — показываю то, что сохранено на этом устройстве.')}},10000);
+let gotS=false,gotD=false;
+function maybeReady(){if(gotS&&gotD&&!ready){ready=true;clearTimeout(giveUp);document.body.classList.remove('loading');status('');render()}}
+ready=true;clearTimeout(giveUp);document.body.classList.remove('loading');
+}
+</script>
+</body>
+</html>
